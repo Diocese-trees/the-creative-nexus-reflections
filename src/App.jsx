@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Routes, Route, Link } from 'react-router-dom';
-import { CAMPAIGN, buildCaptions, isCampaignOpen } from './config/campaign.js';
+import { CAMPAIGN, isCampaignOpen } from './config/campaign.js';
+import { getCaption, randomCaptionIndex, IG_CAPTION_TEMPLATES, LI_CAPTION_TEMPLATES } from './data/captions.js';
 import { pickRandomWord } from './lib/wordRandomizer.js';
 import { validateImageFile, readFileAsDataUrl, compressForUpload } from './lib/imageUtils.js';
 import { renderCarouselSlides } from './lib/carouselRenderer.js';
@@ -53,6 +54,8 @@ function ResolutionsPage() {
   const [busy, setBusy] = useState(false);
   const [slides, setSlides] = useState([]);
   const [copiedKey, setCopiedKey] = useState('');
+  const [igIdx, setIgIdx] = useState(0);
+  const [liIdx, setLiIdx] = useState(0);
 
   const campaignOpen = isCampaignOpen();
 
@@ -136,7 +139,9 @@ function ResolutionsPage() {
     });
   };
 
-  const captions = buildCaptions({ name, word: oneWord, reflection, wish, instagram, linkedin });
+  const vars = { name, word: oneWord, reflection, wish, instagram, linkedin };
+  const igCaption = getCaption('instagram', igIdx, vars);
+  const liCaption = getCaption('linkedin', liIdx, vars);
   const safeFile = (name || 'tcn-reflections-2027').toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
   if (!campaignOpen) {
@@ -276,26 +281,32 @@ function ResolutionsPage() {
 
           <div className="rf-captions">
             <div className="rf-card">
-              <h3>Instagram Captions</h3>
-              {captions.instagram.map((text, i) => (
-                <div key={i} className="rf-caption-item">
-                  <p>{text}</p>
-                  <button type="button" className="rf-btn rf-btn--outline" onClick={() => copyText(`ig-${i}`, text)}>
-                    {copiedKey === `ig-${i}` ? 'Copied' : 'Copy'}
-                  </button>
-                </div>
-              ))}
+              <div className="rf-results__head" style={{ marginBottom: '0.75rem' }}>
+                <h3 style={{ margin: 0 }}>Instagram Caption ({igIdx + 1}/{IG_CAPTION_TEMPLATES.length})</h3>
+                <button type="button" className="rf-btn rf-btn--outline" onClick={() => setIgIdx(randomCaptionIndex('instagram', igIdx))}>
+                  Randomize
+                </button>
+              </div>
+              <div className="rf-caption-item">
+                <p style={{ whiteSpace: 'pre-line' }}>{igCaption}</p>
+                <button type="button" className="rf-btn rf-btn--primary" onClick={() => copyText('ig', igCaption)}>
+                  {copiedKey === 'ig' ? 'Copied' : 'Copy Instagram Caption'}
+                </button>
+              </div>
             </div>
             <div className="rf-card">
-              <h3>LinkedIn Captions</h3>
-              {captions.linkedin.map((text, i) => (
-                <div key={i} className="rf-caption-item">
-                  <p style={{ whiteSpace: 'pre-line' }}>{text}</p>
-                  <button type="button" className="rf-btn rf-btn--outline" onClick={() => copyText(`li-${i}`, text)}>
-                    {copiedKey === `li-${i}` ? 'Copied' : 'Copy'}
-                  </button>
-                </div>
-              ))}
+              <div className="rf-results__head" style={{ marginBottom: '0.75rem' }}>
+                <h3 style={{ margin: 0 }}>LinkedIn Caption ({liIdx + 1}/{LI_CAPTION_TEMPLATES.length})</h3>
+                <button type="button" className="rf-btn rf-btn--outline" onClick={() => setLiIdx(randomCaptionIndex('linkedin', liIdx))}>
+                  Randomize
+                </button>
+              </div>
+              <div className="rf-caption-item">
+                <p style={{ whiteSpace: 'pre-line' }}>{liCaption}</p>
+                <button type="button" className="rf-btn rf-btn--primary" onClick={() => copyText('li', liCaption)}>
+                  {copiedKey === 'li' ? 'Copied' : 'Copy LinkedIn Caption'}
+                </button>
+              </div>
             </div>
           </div>
         </section>
