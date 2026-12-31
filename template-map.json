@@ -1,0 +1,103 @@
+{
+  "campaign": "TCN Reflections 2027",
+  "canvas": {
+    "width": 1080,
+    "height": 1350,
+    "aspectRatio": "4:5"
+  },
+  "userUploads": {
+    "maxFiles": 3,
+    "allowedTypes": ["image/jpeg", "image/png", "image/webp"],
+    "maxSizeMB": 10,
+    "slots": [
+      {
+        "id": "photo1_headshot",
+        "label": "Photo 1: Headshot",
+        "required": true,
+        "usedOn": ["slide-1-cover", "slide-4-reflection-with-images (stamp)", "slide-5-follow"],
+        "guidance": "Clear portrait photo of your face. Center your head in the frame so it fits the polaroid, postage stamp, and circle crop."
+      },
+      {
+        "id": "photo2_memory",
+        "label": "Photo 2: Proudest Memory (Optional)",
+        "required": false,
+        "usedOn": ["slide-2-memory", "slide-4-reflection-with-images (main frame)"],
+        "guidance": "Landscape photo of your favorite 2026 moment or group memory. If skipped, Slide 2 is omitted and Slide 4 uses the clean no-image frame."
+      },
+      {
+        "id": "photo3_extra",
+        "label": "Photo 3: Second Memory / Highlight (Optional)",
+        "required": false,
+        "usedOn": ["slide-4-reflection-with-images (stamp override when provided)"],
+        "guidance": "Optional extra photo (team, project, or milestone). If skipped, your Headshot fills the Slide 4 stamp automatically."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "id": "slide-1-cover",
+      "file": "templates/slide-1-cover.jpg",
+      "order": 1,
+      "required": true,
+      "dynamicFields": ["oneWord", "name", "photo1_headshot"],
+      "notes": "Reuses photo1_headshot in the tilted polaroid frame. Replaces 'MY NAME' and 'RESILLIENT'."
+    },
+    {
+      "id": "slide-2-memory",
+      "file": "templates/slide-2-memory.jpg",
+      "order": 2,
+      "required": false,
+      "skipIfMissing": "photo2_memory",
+      "dynamicFields": ["photo2_memory"],
+      "notes": "Skipped automatically if the user does not upload photo2_memory."
+    },
+    {
+      "id": "slide-4-reflection-with-images",
+      "file": "templates/slide-4-reflection-with-images.jpg",
+      "order": 3,
+      "variant": "with-images",
+      "required": false,
+      "dynamicFields": ["reflectionMessage", "photo2_memory", "photo1_headshot_or_photo3"],
+      "notes": "Shown when user uploads photo2_memory (or chooses image mode). Large frame = proudest memory; stamp = headshot (or photo3 if uploaded)."
+    },
+    {
+      "id": "slide-4-reflection-no-images",
+      "file": "templates/slide-4-reflection-no-images.jpg",
+      "order": 3,
+      "variant": "no-images",
+      "required": false,
+      "dynamicFields": ["reflectionMessage", "wishToBecome"],
+      "notes": "Shown when user skips memory images or chooses the frame without images. Bottom replaces '?' with user's answer."
+    },
+    {
+      "id": "slide-5-follow",
+      "file": "templates/slide-5-follow.jpg",
+      "order": 4,
+      "required": true,
+      "dynamicFields": ["photo1_headshot", "linkedinHandle", "instagramHandle"],
+      "notes": "Reuses photo1_headshot in the gold-bordered circle. Handles are optional."
+    }
+  ],
+  "creativeDirectorTyposToFix": [
+    {
+      "file": "slide-1-cover.jpg",
+      "found": "RESILLIENT",
+      "fix": "RESILIENT"
+    },
+    {
+      "file": "slide-2-memory.jpg",
+      "found": "MY PRODUEST MEMORY",
+      "fix": "MY PROUDEST MEMORY"
+    },
+    {
+      "file": "slide-4-reflection-with-images.jpg",
+      "found": "Janauary, 2027",
+      "fix": "January, 2027"
+    },
+    {
+      "file": "slide-4-reflection-no-images.jpg",
+      "found": "Janauary, 2027",
+      "fix": "January, 2027"
+    }
+  ]
+}
