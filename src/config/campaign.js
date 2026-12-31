@@ -7,7 +7,7 @@ export const CAMPAIGN = {
   /**
    * Paste your deployed Google Apps Script Web App /exec URL here once deployed.
    */
-  appsScriptUrl: '',
+  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbwVQq-Z-PkxwmASu-BuzVcI5o9-aDLdzYHZS9KyACjT5r7wPaICbTfIfnIjK1kOgtbRoQ/exec',
   maxFileSizeBytes: 10 * 1024 * 1024,
   allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
 };
