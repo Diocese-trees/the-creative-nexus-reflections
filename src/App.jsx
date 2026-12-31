@@ -359,6 +359,16 @@ function ResolutionsPage() {
   );
 }
 
+const DEVICE_KEY = 'tcn-reflections-device-id';
+function getOrCreateDeviceId() {
+  let id = localStorage.getItem(DEVICE_KEY);
+  if (!id) {
+    id = 'dev-' + Math.random().toString(36).slice(2) + '-' + Date.now().toString(36);
+    localStorage.setItem(DEVICE_KEY, id);
+  }
+  return id;
+}
+
 function AdminPage() {
   const SESSION_KEY = 'tcn-reflections-admin-user';
   const [username, setUsername] = useState('');
@@ -391,7 +401,12 @@ function AdminPage() {
       try {
         const res = await fetch(CAMPAIGN.appsScriptUrl, {
           method: 'POST',
-          body: JSON.stringify({ action: 'adminLogin', username: u, password }),
+          body: JSON.stringify({
+            action: 'adminLogin',
+            username: u,
+            password,
+            deviceId: getOrCreateDeviceId(),
+          }),
         });
         const data = await res.json();
         if (!data.ok) {

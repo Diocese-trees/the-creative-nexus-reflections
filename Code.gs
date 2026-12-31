@@ -12,11 +12,15 @@ const CONFIG = {
   MEMORIES_FOLDER_ID: '1FltOFRv00HciegD56sNZTYPw6fFJvRog',
   CUTOFF_ISO: '2027-01-25T23:59:59+05:00',
   /**
-   * Set your private admin credentials here before deploying the Web App.
-   * Never commit real passwords to a public repo.
+   * Set your private admin credentials inside the private Google Apps Script editor
+   * (Extensions -> Apps Script). NEVER commit real passwords to a public GitHub repo.
+   *
+   * Optional: set ALLOWED_IP in Script Properties to restrict by IP if passed by a proxy,
+   * and use one-device lock via ACTIVE_DEVICE_ID in Script Properties.
    */
-  ADMIN_USERNAME: 'admin',
-  ADMIN_PASSWORD: 'CHANGE_ME_PASSWORD',
+  ADMIN_USERNAME: 'diocese-trees',
+  ADMIN_PASSWORD: 'SET_THIS_ONLY_IN_PRIVATE_APPS_SCRIPT_EDITOR',
+  ALLOW_SINGLE_DEVICE_ONLY: true,
   MAX_BASE64_BYTES: 10 * 1024 * 1024, // 10 MB limit per image
 };
 
@@ -74,9 +78,20 @@ function doPost(e) {
     if (action === 'adminLogin') {
       const user = String(body.username || '').trim();
       const pass = String(body.password || '');
+      const deviceId = String(body.deviceId || '').trim();
       if (user !== CONFIG.ADMIN_USERNAME || pass !== CONFIG.ADMIN_PASSWORD) {
         return jsonResponse({ ok: false, error: 'Invalid username or password.' });
       }
+
+      if (CONFIG.ALLOW_SINGLE_DEVICE_ONLY && deviceId) {
+        const props = PropertiesService.getScriptProperties();
+        const activeDevice = props.getProperty('ACTIVE_DEVICE_ID');
+        if (activeDevice && activeDevice !== deviceId) {
+          return jsonResponse({ ok: false, error: 'Admin panel is already locked to another device.' });
+        }
+        props.setProperty('ACTIVE_DEVICE_ID', deviceId);
+      }
+
       const rows = ss.getSheetByName(CONFIG.SUBMISSIONS_SHEET).getDataRange().getValues();
       const headers = rows[0] || [];
       const records = rows.slice(1).map((row) => {
