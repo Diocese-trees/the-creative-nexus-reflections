@@ -12,10 +12,11 @@ const CONFIG = {
   MEMORIES_FOLDER_ID: '1FltOFRv00HciegD56sNZTYPw6fFJvRog',
   CUTOFF_ISO: '2027-01-25T23:59:59+05:00',
   /**
-   * Change this to a strong private token before deploying the web app.
-   * Your #/admin panel sends this token to read records and usage stats.
+   * Set your private admin credentials here before deploying the Web App.
+   * Never commit real passwords to a public repo.
    */
-  ADMIN_TOKEN: 'CHANGE_ME_TO_A_PRIVATE_TOKEN',
+  ADMIN_USERNAME: 'admin',
+  ADMIN_PASSWORD: 'CHANGE_ME_PASSWORD',
   MAX_BASE64_BYTES: 10 * 1024 * 1024, // 10 MB limit per image
 };
 
@@ -68,6 +69,35 @@ function doPost(e) {
         body.details || '',
       ]);
       return jsonResponse({ ok: true });
+    }
+
+    if (action === 'adminLogin') {
+      const user = String(body.username || '').trim();
+      const pass = String(body.password || '');
+      if (user !== CONFIG.ADMIN_USERNAME || pass !== CONFIG.ADMIN_PASSWORD) {
+        return jsonResponse({ ok: false, error: 'Invalid username or password.' });
+      }
+      const rows = ss.getSheetByName(CONFIG.SUBMISSIONS_SHEET).getDataRange().getValues();
+      const headers = rows[0] || [];
+      const records = rows.slice(1).map((row) => {
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = row[i]; });
+        return obj;
+      });
+      const usageRows = ss.getSheetByName(CONFIG.USAGE_SHEET).getDataRange().getValues();
+      return jsonResponse({
+        ok: true,
+        campaignOpen: isCampaignOpen(),
+        cutoff: CONFIG.CUTOFF_ISO,
+        stats: {
+          totalSubmissions: records.length,
+          withMemoryPhoto: records.filter((r) => Boolean(r.MemoryFileId)).length,
+          withInstagram: records.filter((r) => Boolean(r.Instagram)).length,
+          withLinkedIn: records.filter((r) => Boolean(r.LinkedIn)).length,
+          usageEvents: Math.max(0, usageRows.length - 1),
+        },
+        records: records.reverse(),
+      });
     }
 
     if (action === 'submit') {
@@ -142,34 +172,9 @@ function doGet(e) {
   }
 
   if (action === 'admin') {
-    if (!params.token || params.token !== CONFIG.ADMIN_TOKEN) {
-      return jsonResponse({ ok: false, error: 'Unauthorized.' });
-    }
-
-    const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
-    const rows = ss.getSheetByName(CONFIG.SUBMISSIONS_SHEET).getDataRange().getValues();
-    const headers = rows[0] || [];
-    const records = rows.slice(1).map((row) => {
-      const obj = {};
-      headers.forEach((h, i) => { obj[h] = row[i]; });
-      return obj;
-    });
-
-    const usageRows = ss.getSheetByName(CONFIG.USAGE_SHEET).getDataRange().getValues();
-    const usageCount = Math.max(0, usageRows.length - 1);
-
     return jsonResponse({
-      ok: true,
-      campaignOpen: isCampaignOpen(),
-      cutoff: CONFIG.CUTOFF_ISO,
-      stats: {
-        totalSubmissions: records.length,
-        withMemoryPhoto: records.filter((r) => Boolean(r.MemoryFileId)).length,
-        withInstagram: records.filter((r) => Boolean(r.Instagram)).length,
-        withLinkedIn: records.filter((r) => Boolean(r.LinkedIn)).length,
-        usageEvents: usageCount,
-      },
-      records: records.reverse(),
+      ok: false,
+      error: 'Use POST action=adminLogin with username and password.',
     });
   }
 

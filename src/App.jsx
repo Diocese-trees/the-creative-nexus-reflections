@@ -360,31 +360,47 @@ function ResolutionsPage() {
 }
 
 function AdminPage() {
-  const SESSION_KEY = 'tcn-reflections-admin-token';
-  const [tokenInput, setTokenInput] = useState('');
-  const [unlockedToken, setUnlockedToken] = useState(() => sessionStorage.getItem(SESSION_KEY) || '');
+  const SESSION_KEY = 'tcn-reflections-admin-user';
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [signedInUser, setSignedInUser] = useState(() => sessionStorage.getItem(SESSION_KEY) || '');
+  const [showCsv, setShowCsv] = useState(false);
+  const [copiedCsv, setCopiedCsv] = useState(false);
   const [records, setRecords] = useState(() => {
     try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); } catch { return []; }
   });
   const [statusMsg, setStatusMsg] = useState('');
 
+  const buildCsvText = () => {
+    if (!records.length) return 'No submissions yet.';
+    const keys = Object.keys(records[0]);
+    const lines = [
+      keys.join(','),
+      ...records.map((r) => keys.map((k) => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(',')),
+    ];
+    return lines.join('\n');
+  };
+
   const handleLogin = async (e) => {
     e.preventDefault();
-    const cleaned = tokenInput.trim();
-    if (!cleaned) return;
+    const u = username.trim();
+    if (!u || !password) return;
 
     if (CAMPAIGN.appsScriptUrl) {
-      setStatusMsg('Verifying token...');
+      setStatusMsg('Signing in...');
       try {
-        const res = await fetch(`${CAMPAIGN.appsScriptUrl}?action=admin&token=${encodeURIComponent(cleaned)}`);
+        const res = await fetch(CAMPAIGN.appsScriptUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'adminLogin', username: u, password }),
+        });
         const data = await res.json();
         if (!data.ok) {
-          setStatusMsg(data.error || 'Access denied.');
+          setStatusMsg(data.error || 'Invalid username or password.');
           return;
         }
         setRecords(data.records || []);
-        setUnlockedToken(cleaned);
-        sessionStorage.setItem(SESSION_KEY, cleaned);
+        setSignedInUser(u);
+        sessionStorage.setItem(SESSION_KEY, u);
         setStatusMsg(`Loaded ${(data.records || []).length} live records from Google Sheets.`);
       } catch {
         setStatusMsg('Could not reach Apps Script endpoint.');
@@ -392,27 +408,24 @@ function AdminPage() {
       return;
     }
 
-    // Local preview mode (before Apps Script URL is connected)
-    setUnlockedToken(cleaned);
-    sessionStorage.setItem(SESSION_KEY, cleaned);
-    setStatusMsg('Unlocked locally. Connect Apps Script /exec URL to enforce server-side verification.');
+    // Local preview mode until Apps Script /exec URL is configured
+    setSignedInUser(u);
+    sessionStorage.setItem(SESSION_KEY, u);
+    setStatusMsg('Signed in (local preview). Connect Apps Script /exec URL to enforce server-side credentials.');
   };
 
   const handleLogout = () => {
     sessionStorage.removeItem(SESSION_KEY);
-    setUnlockedToken('');
-    setTokenInput('');
+    setSignedInUser('');
+    setUsername('');
+    setPassword('');
+    setShowCsv(false);
     setStatusMsg('');
   };
 
   const exportCsv = () => {
     if (!records.length) return;
-    const keys = Object.keys(records[0]);
-    const lines = [
-      keys.join(','),
-      ...records.map((r) => keys.map((k) => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(',')),
-    ];
-    const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+    const blob = new Blob([buildCsvText()], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -421,25 +434,44 @@ function AdminPage() {
     URL.revokeObjectURL(url);
   };
 
-  if (!unlockedToken) {
+  const copyCsv = () => {
+    navigator.clipboard.writeText(buildCsvText()).then(() => {
+      setCopiedCsv(true);
+      setTimeout(() => setCopiedCsv(false), 1800);
+    });
+  };
+
+  if (!signedInUser) {
     return (
       <main className="rf-main">
         <form className="rf-card rf-form" style={{ maxWidth: 460, margin: '2rem auto' }} onSubmit={handleLogin}>
           <p className="rf-kicker">Protected Area</p>
           <h1>Admin Login</h1>
-          <p className="rf-muted">Enter your private ADMIN_TOKEN to view submissions and usage stats.</p>
+          <p className="rf-muted">Sign in with your admin username and password.</p>
           <label>
-            Admin Token
+            Username
+            <input
+              type="text"
+              required
+              autoComplete="username"
+              placeholder="admin"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+          </label>
+          <label>
+            Password
             <input
               type="password"
               required
-              placeholder="Enter private token"
-              value={tokenInput}
-              onChange={(e) => setTokenInput(e.target.value)}
+              autoComplete="current-password"
+              placeholder="Enter password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
             />
           </label>
           {statusMsg && <p className="rf-error">{statusMsg}</p>}
-          <button type="submit" className="rf-btn rf-btn--primary">Unlock Admin Panel</button>
+          <button type="submit" className="rf-btn rf-btn--primary">Sign In</button>
           <a href={CAMPAIGN.sheetUrl} target="_blank" rel="noopener noreferrer" className="rf-btn rf-btn--outline">
             Open Google Sheet (Google Login)
           </a>
@@ -453,11 +485,11 @@ function AdminPage() {
       <div className="rf-card">
         <div className="rf-results__head">
           <div>
-            <p className="rf-kicker">Admin Panel</p>
+            <p className="rf-kicker">Signed in as {signedInUser}</p>
             <h1>Reflections 2027 Records</h1>
           </div>
           <button type="button" className="rf-btn rf-btn--outline" onClick={handleLogout}>
-            Lock Panel
+            Sign Out
           </button>
         </div>
 
@@ -470,8 +502,23 @@ function AdminPage() {
           <a href={CAMPAIGN.driveFolderUrl} target="_blank" rel="noopener noreferrer" className="rf-btn rf-btn--outline">
             Open Drive Uploads
           </a>
-          <button type="button" className="rf-btn rf-btn--outline" onClick={exportCsv}>Export CSV</button>
+          <button type="button" className="rf-btn rf-btn--outline" onClick={() => setShowCsv((v) => !v)}>
+            {showCsv ? 'Hide CSV' : 'View CSV'}
+          </button>
+          <button type="button" className="rf-btn rf-btn--outline" onClick={exportCsv}>Download CSV</button>
         </div>
+
+        {showCsv && (
+          <div style={{ marginTop: '1rem' }}>
+            <div className="rf-results__head" style={{ marginBottom: '0.5rem' }}>
+              <strong style={{ color: 'var(--navy)', fontSize: '0.88rem' }}>Live CSV Preview</strong>
+              <button type="button" className="rf-btn rf-btn--outline" onClick={copyCsv}>
+                {copiedCsv ? 'Copied' : 'Copy CSV'}
+              </button>
+            </div>
+            <pre className="rf-csv-view">{buildCsvText()}</pre>
+          </div>
+        )}
 
         <div className="rf-stats">
           <div><strong>{records.length}</strong><span>Submissions</span></div>

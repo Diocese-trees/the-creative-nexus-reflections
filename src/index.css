@@ -260,3 +260,16 @@ body {
   flex: 1;
   accent-color: var(--navy);
 }
+
+.rf-csv-view {
+  margin: 0;
+  padding: 1rem;
+  background: #0b0d10;
+  color: #e5e7eb;
+  border-radius: 10px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  max-height: 320px;
+}
