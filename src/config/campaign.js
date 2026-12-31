@@ -2,10 +2,10 @@ export const CAMPAIGN = {
   title: 'Reflections 2027',
   subtitle: 'Create your personal New Year carousel with The Creative Nexus.',
   cutoffIso: '2027-01-25T23:59:59+05:00',
+  sheetUrl: 'https://docs.google.com/spreadsheets/d/1stLvoNw-GSioWbWWuRHf8xocVrOGclCrZ7iRWNobTl4',
+  driveFolderUrl: 'https://drive.google.com/drive/folders/1HeAjAYylSKLDGSywR-GPJZtGgsln2Kr3',
   /**
    * Paste your deployed Google Apps Script Web App /exec URL here once deployed.
-   * When blank, the carousel still generates and downloads locally, and submissions
-   * are stored in browser localStorage as a preview for #/admin.
    */
   appsScriptUrl: '',
   maxFileSizeBytes: 10 * 1024 * 1024,

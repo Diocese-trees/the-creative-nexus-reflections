@@ -360,28 +360,49 @@ function ResolutionsPage() {
 }
 
 function AdminPage() {
-  const [token, setToken] = useState('');
+  const SESSION_KEY = 'tcn-reflections-admin-token';
+  const [tokenInput, setTokenInput] = useState('');
+  const [unlockedToken, setUnlockedToken] = useState(() => sessionStorage.getItem(SESSION_KEY) || '');
   const [records, setRecords] = useState(() => {
     try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); } catch { return []; }
   });
-  const [statusMsg, setStatusMsg] = useState(
-    CAMPAIGN.appsScriptUrl
-      ? 'Enter your ADMIN_TOKEN to load live Google Sheet submissions.'
-      : 'Apps Script URL not connected yet. Showing local browser submissions.'
-  );
+  const [statusMsg, setStatusMsg] = useState('');
 
-  const loadRemote = async () => {
-    if (!CAMPAIGN.appsScriptUrl) return;
-    setStatusMsg('Loading...');
-    try {
-      const res = await fetch(`${CAMPAIGN.appsScriptUrl}?action=admin&token=${encodeURIComponent(token)}`);
-      const data = await res.json();
-      if (!data.ok) { setStatusMsg(data.error || 'Unauthorized'); return; }
-      setRecords(data.records || []);
-      setStatusMsg(`Loaded ${data.records.length} live records from Google Sheets.`);
-    } catch {
-      setStatusMsg('Could not reach Apps Script endpoint.');
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    const cleaned = tokenInput.trim();
+    if (!cleaned) return;
+
+    if (CAMPAIGN.appsScriptUrl) {
+      setStatusMsg('Verifying token...');
+      try {
+        const res = await fetch(`${CAMPAIGN.appsScriptUrl}?action=admin&token=${encodeURIComponent(cleaned)}`);
+        const data = await res.json();
+        if (!data.ok) {
+          setStatusMsg(data.error || 'Access denied.');
+          return;
+        }
+        setRecords(data.records || []);
+        setUnlockedToken(cleaned);
+        sessionStorage.setItem(SESSION_KEY, cleaned);
+        setStatusMsg(`Loaded ${(data.records || []).length} live records from Google Sheets.`);
+      } catch {
+        setStatusMsg('Could not reach Apps Script endpoint.');
+      }
+      return;
     }
+
+    // Local preview mode (before Apps Script URL is connected)
+    setUnlockedToken(cleaned);
+    sessionStorage.setItem(SESSION_KEY, cleaned);
+    setStatusMsg('Unlocked locally. Connect Apps Script /exec URL to enforce server-side verification.');
+  };
+
+  const handleLogout = () => {
+    sessionStorage.removeItem(SESSION_KEY);
+    setUnlockedToken('');
+    setTokenInput('');
+    setStatusMsg('');
   };
 
   const exportCsv = () => {
@@ -400,21 +421,55 @@ function AdminPage() {
     URL.revokeObjectURL(url);
   };
 
+  if (!unlockedToken) {
+    return (
+      <main className="rf-main">
+        <form className="rf-card rf-form" style={{ maxWidth: 460, margin: '2rem auto' }} onSubmit={handleLogin}>
+          <p className="rf-kicker">Protected Area</p>
+          <h1>Admin Login</h1>
+          <p className="rf-muted">Enter your private ADMIN_TOKEN to view submissions and usage stats.</p>
+          <label>
+            Admin Token
+            <input
+              type="password"
+              required
+              placeholder="Enter private token"
+              value={tokenInput}
+              onChange={(e) => setTokenInput(e.target.value)}
+            />
+          </label>
+          {statusMsg && <p className="rf-error">{statusMsg}</p>}
+          <button type="submit" className="rf-btn rf-btn--primary">Unlock Admin Panel</button>
+          <a href={CAMPAIGN.sheetUrl} target="_blank" rel="noopener noreferrer" className="rf-btn rf-btn--outline">
+            Open Google Sheet (Google Login)
+          </a>
+        </form>
+      </main>
+    );
+  }
+
   return (
     <main className="rf-main">
       <div className="rf-card">
-        <p className="rf-kicker">Admin Panel</p>
-        <h1>Reflections 2027 Records</h1>
-        <p className="rf-muted">{statusMsg}</p>
-
-        {CAMPAIGN.appsScriptUrl && (
-          <div className="rf-word-row" style={{ marginTop: '1rem' }}>
-            <input type="password" placeholder="ADMIN_TOKEN" value={token} onChange={(e) => setToken(e.target.value)} />
-            <button type="button" className="rf-btn rf-btn--primary" onClick={loadRemote}>Load Live Data</button>
+        <div className="rf-results__head">
+          <div>
+            <p className="rf-kicker">Admin Panel</p>
+            <h1>Reflections 2027 Records</h1>
           </div>
-        )}
+          <button type="button" className="rf-btn rf-btn--outline" onClick={handleLogout}>
+            Lock Panel
+          </button>
+        </div>
+
+        {statusMsg && <p className="rf-muted" style={{ marginTop: '0.5rem' }}>{statusMsg}</p>}
 
         <div className="rf-actions" style={{ marginTop: '1rem' }}>
+          <a href={CAMPAIGN.sheetUrl} target="_blank" rel="noopener noreferrer" className="rf-btn rf-btn--primary">
+            Open Live Google Sheet
+          </a>
+          <a href={CAMPAIGN.driveFolderUrl} target="_blank" rel="noopener noreferrer" className="rf-btn rf-btn--outline">
+            Open Drive Uploads
+          </a>
           <button type="button" className="rf-btn rf-btn--outline" onClick={exportCsv}>Export CSV</button>
         </div>
 
