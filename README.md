@@ -8,7 +8,10 @@ An interactive web app allowing members to participate in campaigns like **Refle
 
 ## Features
 - **Exact Creative Director Templates (`1080x1350`, 4:5 portrait):** Composites user photos and copy directly onto the supplied slide designs.
-- **Interactive Image Cropping (`react-easy-crop`):** Pan and zoom each uploaded photo to fit the exact frame ratio before generating.
+- **Interactive Image Cropping (`react-easy-crop`):** Pan, zoom (`1.0x-3.0x`), rotate (`-45°` to `+45°`), and reset each uploaded photo before generating.
+- **Custom File Picker & Mobile-First Layout:** Styled upload buttons with thumbnail previews, stacked mobile controls, and zero horizontal overflow.
+- **Dynamic Pixel-Matched Masks:** Samples the exact background pixel from each template so replaced words blend seamlessly without blue/flat boxes.
+- **Data & Legal Notice:** Includes a clear footer privacy notice, copyright, and trademark reservation.
 - **Up to 3 Uploads:** Headshot (required, reused on Slide 1 and the Follow My Journey slide), Proudest Memory (optional, skips Slide 2 if empty), and Extra Highlight (optional, fills Slide 4 stamp).
 - **Frame Mode Toggle:** Switch between **With Images** and **Without Images** on the Reflection slide.
 - **90-Word Adjective Bank + Randomizer:** Built around empathy, resilience, discipline, kinship, ownership, forgiveness, and humility.

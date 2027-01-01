@@ -273,3 +273,164 @@ body {
   overflow-x: auto;
   max-height: 320px;
 }
+
+/* ---- Custom File Picker, Footer Notice & Mobile Scaling Fixes --------- */
+.rf-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+.rf-main {
+  flex: 1;
+  width: 100%;
+}
+
+.rf-form input,
+.rf-form textarea,
+.rf-btn,
+.rf-chip,
+.rf-word-row {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.rf-btn {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.rf-upload-row {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+  align-items: center;
+}
+
+.rf-upload-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.rf-upload-meta strong {
+  font-size: 0.88rem;
+  color: var(--navy);
+}
+
+.rf-upload-meta small {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.rf-upload-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.rf-file-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 1.05rem;
+  border-radius: 8px;
+  background: var(--navy);
+  color: #ffffff !important;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.rf-file-btn:hover {
+  background: var(--ink);
+}
+
+.rf-file-btn input[type='file'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rf-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: auto;
+}
+
+.rf-footer__notice {
+  margin: 0 auto;
+  max-width: 68ch;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.rf-footer__legal {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+@media (max-width: 640px) {
+  .rf-header {
+    padding: 0.75rem 1rem;
+    gap: 0.5rem;
+  }
+  .rf-logo {
+    height: 26px;
+  }
+  .rf-badge {
+    font-size: 0.62rem;
+    padding: 0.22rem 0.55rem;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+  .rf-main {
+    padding: 1.5rem 0.9rem 2.5rem;
+  }
+  .rf-card {
+    padding: 1.15rem;
+    border-radius: 12px;
+  }
+  .rf-word-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .rf-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+  .rf-actions .rf-btn,
+  .rf-form > .rf-btn {
+    width: 100%;
+  }
+  .rf-upload-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .rf-upload-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .rf-file-btn {
+    flex: 1;
+  }
+  .rf-cropper {
+    height: 260px;
+  }
+}

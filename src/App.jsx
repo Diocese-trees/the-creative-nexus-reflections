@@ -38,6 +38,19 @@ function Header() {
   );
 }
 
+function Footer() {
+  return (
+    <footer className="rf-footer">
+      <p className="rf-footer__notice">
+        <strong>Data &amp; Privacy:</strong> Your name, reflection text, optional handles, and uploaded photos are stored in Google Drive and Sheets solely for the Reflections 2027 campaign (open through 25 January 2027).
+      </p>
+      <p className="rf-footer__legal">
+        © 2027 The Creative Nexus (TCN). All rights reserved. Trademarks belong to The Creative Nexus.
+      </p>
+    </footer>
+  );
+}
+
 function ResolutionsPage() {
   const [name, setName] = useState('');
   const [oneWord, setOneWord] = useState('Resilient');
@@ -224,44 +237,62 @@ function ResolutionsPage() {
           <p className="rf-muted">Upload up to 3 photos. Each photo opens a crop tool so you can frame it before generating.</p>
 
           <div className="rf-upload-row">
-            <label className="rf-upload-label">
-              Photo 1: Headshot * (Slide 1, stamp fallback, Follow slide)
-              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleFile(e, 'headshot', 396 / 480, 'Crop Headshot (Photo 1)', setHeadshot)} />
-            </label>
-            {headshot && (
-              <div className="rf-thumb">
-                <img src={headshot} alt="Cropped headshot preview" />
-                <button type="button" className="rf-link-btn" onClick={() => setCropJob({ slot: 'headshot', aspect: 396 / 480, title: 'Re-crop Headshot', src: headshot, setter: setHeadshot })}>Adjust</button>
-              </div>
-            )}
+            <div className="rf-upload-meta">
+              <strong>Photo 1: Headshot *</strong>
+              <small>Used on Slide 1 and the Follow My Journey slide.</small>
+            </div>
+            <div className="rf-upload-actions">
+              <label className="rf-file-btn">
+                {headshot ? 'Replace Photo' : 'Choose Headshot'}
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleFile(e, 'headshot', 396 / 480, 'Crop Headshot (Photo 1)', setHeadshot)} />
+              </label>
+              {headshot && (
+                <div className="rf-thumb">
+                  <img src={headshot} alt="Cropped headshot preview" />
+                  <button type="button" className="rf-link-btn" onClick={() => setCropJob({ slot: 'headshot', aspect: 396 / 480, title: 'Re-crop Headshot', src: headshot, setter: setHeadshot })}>Adjust</button>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="rf-upload-row">
-            <label className="rf-upload-label">
-              Photo 2: Proudest memory (Optional · skips Slide 2 if empty)
-              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleFile(e, 'memory', 730 / 536, 'Crop Proudest Memory (Photo 2)', setMemory)} />
-            </label>
-            {memory && (
-              <div className="rf-thumb">
-                <img src={memory} alt="Cropped memory preview" />
-                <button type="button" className="rf-link-btn" onClick={() => setCropJob({ slot: 'memory', aspect: 730 / 536, title: 'Re-crop Memory', src: memory, setter: setMemory })}>Adjust</button>
-                <button type="button" className="rf-link-btn" onClick={() => setMemory('')}>Remove</button>
-              </div>
-            )}
+            <div className="rf-upload-meta">
+              <strong>Photo 2: Proudest memory (Optional)</strong>
+              <small>Used on Slide 2 and Slide 3 main frame. Skipped if empty.</small>
+            </div>
+            <div className="rf-upload-actions">
+              <label className="rf-file-btn">
+                {memory ? 'Replace Photo' : 'Choose Memory'}
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleFile(e, 'memory', 768 / 558, 'Crop Proudest Memory (Photo 2)', setMemory)} />
+              </label>
+              {memory && (
+                <div className="rf-thumb">
+                  <img src={memory} alt="Cropped memory preview" />
+                  <button type="button" className="rf-link-btn" onClick={() => setCropJob({ slot: 'memory', aspect: 768 / 558, title: 'Re-crop Memory', src: memory, setter: setMemory })}>Adjust</button>
+                  <button type="button" className="rf-link-btn" onClick={() => setMemory('')}>Remove</button>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="rf-upload-row">
-            <label className="rf-upload-label">
-              Photo 3: Extra highlight or group photo (Optional · fills Slide 4 stamp)
-              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleFile(e, 'extra', 248 / 168, 'Crop Highlight Stamp (Photo 3)', setExtra)} />
-            </label>
-            {extra && (
-              <div className="rf-thumb">
-                <img src={extra} alt="Cropped highlight preview" />
-                <button type="button" className="rf-link-btn" onClick={() => setCropJob({ slot: 'extra', aspect: 248 / 168, title: 'Re-crop Highlight', src: extra, setter: setExtra })}>Adjust</button>
-                <button type="button" className="rf-link-btn" onClick={() => setExtra('')}>Remove</button>
-              </div>
-            )}
+            <div className="rf-upload-meta">
+              <strong>Photo 3: Extra highlight (Optional)</strong>
+              <small>Replaces your headshot inside the small Slide 3 postage stamp.</small>
+            </div>
+            <div className="rf-upload-actions">
+              <label className="rf-file-btn">
+                {extra ? 'Replace Photo' : 'Choose Extra'}
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleFile(e, 'extra', 268 / 184, 'Crop Highlight Stamp (Photo 3)', setExtra)} />
+              </label>
+              {extra && (
+                <div className="rf-thumb">
+                  <img src={extra} alt="Cropped highlight preview" />
+                  <button type="button" className="rf-link-btn" onClick={() => setCropJob({ slot: 'extra', aspect: 268 / 184, title: 'Re-crop Highlight', src: extra, setter: setExtra })}>Adjust</button>
+                  <button type="button" className="rf-link-btn" onClick={() => setExtra('')}>Remove</button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -577,6 +608,7 @@ export default function App() {
         <Route path="/admin" element={<AdminPage />} />
         <Route path="*" element={<ResolutionsPage />} />
       </Routes>
+      <Footer />
     </div>
   );
 }

@@ -3,6 +3,11 @@ import { loadImage } from './imageUtils.js';
 const W = 1080;
 const H = 1350;
 
+function samplePixelColor(ctx, x, y) {
+  const [r, g, b] = ctx.getImageData(x, y, 1, 1).data;
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
 function drawImageCover(ctx, img, x, y, w, h, focusY = 0.5) {
   const imgRatio = img.width / img.height;
   const boxRatio = w / h;
@@ -83,8 +88,8 @@ export async function renderCarouselSlides({
     const bg = await loadImage(`${base}templates/slide-1-cover.jpg`);
     ctx.drawImage(bg, 0, 0, W, H);
 
-    // Mask old "RESILLIENT" word and render dynamic adjective
-    ctx.fillStyle = '#0E2444';
+    // Sample exact navy pixel beside the word so the mask blends seamlessly
+    ctx.fillStyle = samplePixelColor(ctx, 160, 860);
     ctx.fillRect(175, 795, 435, 130);
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '600 84px "Cormorant Garamond", Georgia, serif';
@@ -179,8 +184,8 @@ export async function renderCarouselSlides({
       drawImageCover(ctx, stampImg, -134, -92, 268, 184, 0.18);
       ctx.restore();
     } else {
-      // Replace bottom "I WISH TO BECOME ?" text
-      ctx.fillStyle = '#102744';
+      // Replace bottom "I WISH TO BECOME ?" text using sampled navy background
+      ctx.fillStyle = samplePixelColor(ctx, 50, 960);
       ctx.fillRect(40, 940, 1000, 180);
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '600 66px "Cormorant Garamond", Georgia, serif';
