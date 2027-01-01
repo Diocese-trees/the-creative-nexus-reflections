@@ -193,9 +193,7 @@ export async function renderCarouselSlides({
       drawImageCover(ctx, stampImg, -138, -96, 276, 192, 0.18);
       ctx.restore();
     } else {
-      // Replace bottom "I WISH TO BECOME ?" text using sampled navy background
-      ctx.fillStyle = samplePixelColor(ctx, 50, 960);
-      ctx.fillRect(40, 940, 1000, 180);
+      // Draw bottom "I WISH TO BECOME ..." cleanly onto the blank navy half
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '400 82px "New Icon Serif", Georgia, serif';
       ctx.textAlign = 'center';
@@ -234,15 +232,15 @@ export async function renderCarouselSlides({
     drawImageCover(ctx, headshotImg, 358, 454, 364, 364);
     ctx.restore();
 
-    // LinkedIn & Instagram handles (inside gold pills after existing "@")
+    // LinkedIn & Instagram handles (new template has no baked "@", so prepend cleanly)
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '700 32px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '700 32px "IBM Plex Mono", "Plus Jakarta Sans", sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     const li = (linkedin || '').replace(/^@/, '').trim();
     const ig = (instagram || '').replace(/^@/, '').trim();
-    if (li) ctx.fillText(li, 362, 926);
-    if (ig) ctx.fillText(ig, 362, 1054);
+    if (li) ctx.fillText(`@${li}`, 332, 926);
+    if (ig) ctx.fillText(`@${ig}`, 332, 1054);
 
     slides.push({ id: 'slide-final-follow', label: 'Follow My Journey', dataUrl: canvas.toDataURL('image/jpeg', 0.92) });
   }
