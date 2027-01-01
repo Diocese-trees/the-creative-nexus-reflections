@@ -72,6 +72,15 @@ export async function renderCarouselSlides({
   extraUrl,
 }) {
   const base = import.meta.env.BASE_URL;
+  // Ensure web fonts are loaded before drawing to canvas so fonts never fall back
+  if (document.fonts && document.fonts.load) {
+    await Promise.allSettled([
+      document.fonts.load('600 84px "Cormorant Garamond"'),
+      document.fonts.load('800 44px "Plus Jakarta Sans"'),
+      document.fonts.load('400 28px "JetBrains Mono"'),
+    ]);
+    await document.fonts.ready;
+  }
   const headshotImg = await loadImage(headshotUrl);
   const memoryImg = memoryUrl ? await loadImage(memoryUrl) : null;
   const extraImg = extraUrl ? await loadImage(extraUrl) : null;
@@ -103,14 +112,14 @@ export async function renderCarouselSlides({
     }
     ctx.fillText(wordText, 190, 860);
 
-    // Tilted polaroid frame photo
+    // Tilted polaroid frame photo (slightly oversized to hide any edge sliver)
     ctx.save();
-    ctx.translate(822, 920);
+    ctx.translate(822, 922);
     ctx.rotate((7.5 * Math.PI) / 180);
-    drawImageCover(ctx, headshotImg, -198, -242, 396, 480);
+    drawImageCover(ctx, headshotImg, -206, -248, 412, 496, 0.2);
     // Cover "MY NAME" and draw user's name
     ctx.fillStyle = '#F2F0EC';
-    ctx.fillRect(-195, 240, 390, 92);
+    ctx.fillRect(-206, 246, 412, 96);
     ctx.fillStyle = '#C59636';
     ctx.font = '800 44px "Plus Jakarta Sans", sans-serif';
     ctx.textAlign = 'center';
@@ -181,7 +190,7 @@ export async function renderCarouselSlides({
       ctx.save();
       ctx.translate(874, 878);
       ctx.rotate((-7.4 * Math.PI) / 180);
-      drawImageCover(ctx, stampImg, -134, -92, 268, 184, 0.18);
+      drawImageCover(ctx, stampImg, -138, -96, 276, 192, 0.18);
       ctx.restore();
     } else {
       // Replace bottom "I WISH TO BECOME ?" text using sampled navy background
