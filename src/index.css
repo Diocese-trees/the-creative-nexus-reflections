@@ -1,3 +1,27 @@
+@font-face {
+  font-family: 'New Icon Serif';
+  src: url('/the-creative-nexus-reflections/fonts/New-Icon-Serif-condensed.otf') format('opentype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/the-creative-nexus-reflections/fonts/ibm-plex-mono/IBMPlexMono-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/the-creative-nexus-reflections/fonts/ibm-plex-mono/IBMPlexMono-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --navy: #13294b;
   --ink: #0b0d10;

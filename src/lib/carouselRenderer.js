@@ -72,12 +72,12 @@ export async function renderCarouselSlides({
   extraUrl,
 }) {
   const base = import.meta.env.BASE_URL;
-  // Ensure web fonts are loaded before drawing to canvas so fonts never fall back
+  // Ensure exact brand fonts are loaded before drawing to canvas
   if (document.fonts && document.fonts.load) {
     await Promise.allSettled([
-      document.fonts.load('600 84px "Cormorant Garamond"'),
-      document.fonts.load('800 44px "Plus Jakarta Sans"'),
-      document.fonts.load('400 28px "JetBrains Mono"'),
+      document.fonts.load('400 96px "New Icon Serif"'),
+      document.fonts.load('400 28px "IBM Plex Mono"'),
+      document.fonts.load('700 44px "IBM Plex Mono"'),
     ]);
     await document.fonts.ready;
   }
@@ -101,14 +101,14 @@ export async function renderCarouselSlides({
     ctx.fillStyle = samplePixelColor(ctx, 160, 860);
     ctx.fillRect(175, 795, 435, 130);
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '600 84px "Cormorant Garamond", Georgia, serif';
+    ctx.font = '400 108px "New Icon Serif", Georgia, serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     const wordText = (oneWord || 'RESILIENT').toUpperCase();
-    let wordSize = 84;
-    while (ctx.measureText(wordText).width > 420 && wordSize > 42) {
+    let wordSize = 108;
+    while (ctx.measureText(wordText).width > 420 && wordSize > 48) {
       wordSize -= 4;
-      ctx.font = `600 ${wordSize}px "Cormorant Garamond", Georgia, serif`;
+      ctx.font = `400 ${wordSize}px "New Icon Serif", Georgia, serif`;
     }
     ctx.fillText(wordText, 190, 860);
 
@@ -169,7 +169,7 @@ export async function renderCarouselSlides({
     // Paper-matched grain mask so reflection text blends into textured background
     fillPaperMask(ctx, 235, 326, 620, 224, '#E0DFDA');
     ctx.fillStyle = '#1D1D1B';
-    ctx.font = '400 28px "JetBrains Mono", "Courier New", monospace';
+    ctx.font = '400 28px "IBM Plex Mono", "Courier New", monospace';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     wrapText(
@@ -197,14 +197,14 @@ export async function renderCarouselSlides({
       ctx.fillStyle = samplePixelColor(ctx, 50, 960);
       ctx.fillRect(40, 940, 1000, 180);
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '600 66px "Cormorant Garamond", Georgia, serif';
+      ctx.font = '400 82px "New Icon Serif", Georgia, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const wishText = `I WISH TO BECOME ${(wish || 'FEARLESS').toUpperCase()}`;
-      let wishSize = 62;
-      while (ctx.measureText(wishText).width > 940 && wishSize > 28) {
+      let wishSize = 78;
+      while (ctx.measureText(wishText).width > 940 && wishSize > 34) {
         wishSize -= 2;
-        ctx.font = `600 ${wishSize}px "Cormorant Garamond", Georgia, serif`;
+        ctx.font = `400 ${wishSize}px "New Icon Serif", Georgia, serif`;
       }
       ctx.fillText(wishText, W / 2, 1028);
     }
