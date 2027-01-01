@@ -3,7 +3,7 @@ import { loadImage } from './imageUtils.js';
 const W = 1080;
 const H = 1350;
 
-function drawImageCover(ctx, img, x, y, w, h) {
+function drawImageCover(ctx, img, x, y, w, h, focusY = 0.5) {
   const imgRatio = img.width / img.height;
   const boxRatio = w / h;
   let sx = 0, sy = 0, sw = img.width, sh = img.height;
@@ -12,9 +12,26 @@ function drawImageCover(ctx, img, x, y, w, h) {
     sx = (img.width - sw) / 2;
   } else {
     sh = img.width / boxRatio;
-    sy = (img.height - sh) / 2;
+    sy = (img.height - sh) * focusY;
   }
   ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+
+/**
+ * Adds a subtle paper grain overlay inside a masked rectangle so replaced text
+ * blends naturally into textured paper templates.
+ */
+function fillPaperMask(ctx, x, y, w, h, baseColor = '#E2E0DC') {
+  ctx.fillStyle = baseColor;
+  ctx.fillRect(x, y, w, h);
+  ctx.save();
+  for (let i = 0; i < 650; i++) {
+    const px = x + Math.random() * w;
+    const py = y + Math.random() * h;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.028)' : 'rgba(255,255,255,0.045)';
+    ctx.fillRect(px, py, 2, 2);
+  }
+  ctx.restore();
 }
 
 function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 5) {
@@ -115,9 +132,9 @@ export async function renderCarouselSlides({
     ctx.drawImage(bg, 0, 0, W, H);
 
     ctx.save();
-    ctx.translate(534, 740);
-    ctx.rotate((-2.6 * Math.PI) / 180);
-    drawImageCover(ctx, memoryImg, -365, -268, 730, 536);
+    ctx.translate(534, 738);
+    ctx.rotate((-2.2 * Math.PI) / 180);
+    drawImageCover(ctx, memoryImg, -384, -278, 768, 558, 0.35);
     ctx.restore();
 
     slides.push({ id: 'slide-2-memory', label: 'Proudest Memory', dataUrl: canvas.toDataURL('image/jpeg', 0.92) });
@@ -135,9 +152,8 @@ export async function renderCarouselSlides({
     const bg = await loadImage(`${base}${tpl}`);
     ctx.drawImage(bg, 0, 0, W, H);
 
-    // Clear placeholder reflection text area and draw user message
-    ctx.fillStyle = '#EAE9E4';
-    ctx.fillRect(240, 330, 610, 210);
+    // Paper-matched grain mask so reflection text blends into textured background
+    fillPaperMask(ctx, 235, 326, 620, 224, '#E0DFDA');
     ctx.fillStyle = '#1D1D1B';
     ctx.font = '400 28px "JetBrains Mono", "Courier New", monospace';
     ctx.textAlign = 'left';
@@ -153,14 +169,14 @@ export async function renderCarouselSlides({
     );
 
     if (useImageReflection) {
-      // Main landscape memory frame
-      drawImageCover(ctx, memoryImg, 108, 868, 864, 444);
-      // Tilted postage stamp frame (optional photo 3 or headshot fallback)
+      // Main landscape memory frame (expanded cleanly to hide placeholder edges)
+      drawImageCover(ctx, memoryImg, 102, 864, 876, 456, 0.35);
+      // Tilted postage stamp frame (uses extra photo if provided, else headshot)
       const stampImg = extraImg || headshotImg;
       ctx.save();
-      ctx.translate(872, 876);
-      ctx.rotate((-6.5 * Math.PI) / 180);
-      drawImageCover(ctx, stampImg, -124, -84, 248, 168);
+      ctx.translate(874, 878);
+      ctx.rotate((-7.4 * Math.PI) / 180);
+      drawImageCover(ctx, stampImg, -134, -92, 268, 184, 0.18);
       ctx.restore();
     } else {
       // Replace bottom "I WISH TO BECOME ?" text
